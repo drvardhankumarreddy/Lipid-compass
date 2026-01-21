@@ -1,0 +1,558 @@
+
+<div class="min-h-screen bg-slate-50 pb-12 print:bg-white print:pb-0 font-sans text-slate-900">
+  <!-- Header -->
+  <header class="bg-blue-900 text-white shadow-md print:hidden">
+    <div class="max-w-7xl mx-auto px-4 py-6 sm:px-6 lg:px-8 flex justify-between items-center">
+      <div>
+        <h1 class="text-3xl font-bold tracking-tight">Lipid Guideline Compass</h1>
+        <p class="text-blue-200 mt-1">Multi-Guideline Risk Stratification & Management</p>
+      </div>
+      <div class="text-right hidden sm:block">
+        <p class="text-sm font-medium opacity-80">Developed by</p>
+        <p class="font-semibold text-lg">Dr. Vardhan Kumar Reddy</p>
+      </div>
+    </div>
+    
+    <!-- Navigation Tabs -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4 flex space-x-1 overflow-x-auto">
+      <button 
+        (click)="setView('calculator')" 
+        [class.bg-white]="currentView() === 'calculator'"
+        [class.text-blue-900]="currentView() === 'calculator'"
+        [class.text-blue-100]="currentView() !== 'calculator'"
+        class="px-4 py-2 rounded-t-lg font-semibold text-sm hover:bg-blue-800 hover:text-white transition-colors duration-200">
+        Risk Calculator
+      </button>
+      <button 
+        (click)="setView('lai')" 
+        [class.bg-white]="currentView() === 'lai'"
+        [class.text-blue-900]="currentView() === 'lai'"
+        [class.text-blue-100]="currentView() !== 'lai'"
+        class="px-4 py-2 rounded-t-lg font-semibold text-sm hover:bg-blue-800 hover:text-white transition-colors duration-200">
+        LAI Guidelines
+      </button>
+      <button 
+        (click)="setView('aha')" 
+        [class.bg-white]="currentView() === 'aha'"
+        [class.text-blue-900]="currentView() === 'aha'"
+        [class.text-blue-100]="currentView() !== 'aha'"
+        class="px-4 py-2 rounded-t-lg font-semibold text-sm hover:bg-blue-800 hover:text-white transition-colors duration-200">
+        AHA/ACC Guidelines
+      </button>
+      <button 
+        (click)="setView('esc')" 
+        [class.bg-white]="currentView() === 'esc'"
+        [class.text-blue-900]="currentView() === 'esc'"
+        [class.text-blue-100]="currentView() !== 'esc'"
+        class="px-4 py-2 rounded-t-lg font-semibold text-sm hover:bg-blue-800 hover:text-white transition-colors duration-200">
+        ESC/EAS Guidelines
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    
+    <!-- Guideline Pages -->
+    @if (currentView() === 'lai') {
+      <app-lai-guidelines class="animate-fade-in block"></app-lai-guidelines>
+    }
+    @if (currentView() === 'aha') {
+      <app-aha-guidelines class="animate-fade-in block"></app-aha-guidelines>
+    }
+    @if (currentView() === 'esc') {
+      <app-esc-guidelines class="animate-fade-in block"></app-esc-guidelines>
+    }
+
+    <!-- Calculator View -->
+    @if (currentView() === 'calculator') {
+      <!-- Input Form (Hidden on Print) -->
+      <div class="print:hidden">
+        @if (!showResults()) {
+          <form [formGroup]="form" (ngSubmit)="analyzeRisk()" class="space-y-8 animate-fade-in">
+            
+            <!-- 1. Demographics & Vitals -->
+            <div class="bg-white rounded-lg shadow p-6 border-l-4 border-blue-500">
+              <h2 class="text-xl font-semibold text-slate-800 mb-4 border-b pb-2">1. Demographics & Vitals</h2>
+              <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                <div>
+                  <label class="block text-sm font-medium text-slate-700">Patient Name</label>
+                  <input type="text" formControlName="name" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm border p-2">
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-slate-700">Age</label>
+                  <input type="number" formControlName="age" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm border p-2">
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-slate-700">Sex</label>
+                  <select formControlName="sex" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm border p-2">
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-slate-700">Waist (cm)</label>
+                  <input type="number" formControlName="waistCircumference" placeholder="M>90, F>80 Abn" class="mt-1 block w-full rounded-md border-slate-300 border p-2">
+                </div>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mt-4">
+                <div>
+                  <label class="block text-sm font-medium text-slate-700">Systolic BP</label>
+                  <input type="number" formControlName="systolicBP" placeholder="mmHg" class="mt-1 block w-full rounded-md border-slate-300 border p-2">
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-slate-700">Diastolic BP</label>
+                  <input type="number" formControlName="diastolicBP" placeholder="mmHg" class="mt-1 block w-full rounded-md border-slate-300 border p-2">
+                </div>
+                <div class="flex items-end">
+                  <label class="flex items-center space-x-2 mb-3">
+                    <input type="checkbox" formControlName="hasHypertension" class="h-5 w-5 text-blue-600 rounded">
+                    <span class="text-slate-900 font-medium">Dx Hypertension / On Meds</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. Lifestyle & Social -->
+            <div class="bg-white rounded-lg shadow p-6 border-l-4 border-green-500">
+              <h2 class="text-xl font-semibold text-slate-800 mb-4 border-b pb-2">2. Lifestyle & Environmental</h2>
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div>
+                    <label class="flex items-center space-x-2 mb-2">
+                      <input type="checkbox" formControlName="isSmoker" class="h-5 w-5 text-green-600 rounded">
+                      <span class="text-slate-900 font-medium">Tobacco User</span>
+                    </label>
+                    @if (isSmoker()) {
+                      <div class="pl-6 space-y-2">
+                        <select formControlName="smokingType" class="w-full text-sm border-slate-300 rounded border p-1">
+                          <option value="None">Select Type...</option>
+                          <option value="Cigarette">Cigarettes</option>
+                          <option value="Bidi/Chewable/Other">Bidi/Chewable/Other</option>
+                        </select>
+                        <input type="number" formControlName="cigarettesPerDay" placeholder="Cigs/Day (if applicable)" class="w-full text-sm border-slate-300 rounded border p-1">
+                      </div>
+                    }
+                </div>
+                <label class="flex items-center space-x-2">
+                    <input type="checkbox" formControlName="airPollutionExposure" class="h-5 w-5 text-green-600 rounded">
+                    <span class="text-slate-900">High Air Pollution Exposure</span>
+                </label>
+                <label class="flex items-center space-x-2">
+                    <input type="checkbox" formControlName="southAsianAncestry" class="h-5 w-5 text-green-600 rounded">
+                    <span class="text-slate-900">South Asian Ancestry</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- 3. Clinical History (ASCVD & Conditions) -->
+            <div class="bg-white rounded-lg shadow p-6 border-l-4 border-red-500">
+              <h2 class="text-xl font-semibold text-slate-800 mb-4 border-b pb-2">3. Clinical History & Conditions</h2>
+              
+              <!-- ASCVD Block -->
+              <div class="bg-red-50 p-4 rounded mb-6">
+                <label class="flex items-center space-x-3 mb-2">
+                  <input type="checkbox" formControlName="hasASCVD" class="h-6 w-6 text-red-600 rounded">
+                  <span class="text-lg font-bold text-red-900">Established ASCVD (MI, Stroke, PAD)</span>
+                </label>
+                
+                @if (hasASCVD()) {
+                  <div class="grid grid-cols-1 md:grid-cols-3 gap-4 ml-9 mt-2">
+                    <label class="flex items-center space-x-2">
+                      <input type="checkbox" formControlName="isRecentACS" class="rounded text-red-600">
+                      <span class="text-sm">Recent ACS (< 12 mo)</span>
+                    </label>
+                    <label class="flex items-center space-x-2">
+                      <input type="checkbox" formControlName="hasRecurrentEvents" class="rounded text-red-600">
+                      <span class="text-sm">Recurrent Events</span>
+                    </label>
+                    <label class="flex items-center space-x-2">
+                      <input type="checkbox" formControlName="hasPolyvascularDisease" class="rounded text-red-600">
+                      <span class="text-sm">Polyvascular Disease</span>
+                    </label>
+                  </div>
+                }
+              </div>
+
+              <!-- Conditions Grid -->
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                
+                <!-- Diabetes -->
+                <div class="border p-3 rounded hover:bg-slate-50">
+                  <label class="flex items-center space-x-2 mb-2">
+                    <input type="checkbox" formControlName="hasDiabetes" class="h-5 w-5 text-blue-600 rounded">
+                    <span class="font-medium">Diabetes Mellitus</span>
+                  </label>
+                  @if (hasDiabetes()) {
+                    <div class="ml-7 space-y-2">
+                      <input type="number" formControlName="diabetesDuration" placeholder="Duration (years)" class="w-full text-sm border p-1 rounded">
+                      <label class="flex items-center space-x-2 text-sm">
+                        <input type="checkbox" formControlName="hasTargetOrganDamage">
+                        <span>Target Organ Damage?</span>
+                      </label>
+                    </div>
+                  }
+                </div>
+
+                <!-- CKD -->
+                <div class="border p-3 rounded hover:bg-slate-50">
+                  <label class="flex items-center space-x-2 mb-2">
+                    <input type="checkbox" formControlName="hasCKD" class="h-5 w-5 text-blue-600 rounded">
+                    <span class="font-medium">Chronic Kidney Disease</span>
+                  </label>
+                  @if (hasCKD()) {
+                    <div class="ml-7">
+                      <select formControlName="ckdStage" class="w-full text-sm border p-1 rounded">
+                        <option value="None">Select Stage...</option>
+                        <option value="1">Stage 1</option>
+                        <option value="2">Stage 2</option>
+                        <option value="3a">Stage 3a</option>
+                        <option value="3b">Stage 3b (High Risk)</option>
+                        <option value="4">Stage 4 (Very High/Extreme)</option>
+                        <option value="5">Stage 5</option>
+                      </select>
+                    </div>
+                  }
+                </div>
+
+                <!-- Other Major Conditions -->
+                <div class="space-y-2">
+                  <label class="flex items-center space-x-2">
+                    <input type="checkbox" formControlName="hasFH" class="rounded text-blue-600">
+                    <span class="text-sm font-medium">Familial Hypercholesterolemia</span>
+                  </label>
+                  <label class="flex items-center space-x-2">
+                    <input type="checkbox" formControlName="hasMetabolicSyndrome" class="rounded text-blue-600">
+                    <span class="text-sm">Metabolic Syndrome</span>
+                  </label>
+                  <label class="flex items-center space-x-2">
+                    <input type="checkbox" formControlName="hasNAFLDFibrosis" class="rounded text-blue-600">
+                    <span class="text-sm">NAFLD (Fibrosis Gr 2/3)</span>
+                  </label>
+                </div>
+
+                <!-- Inflammatory & Women's Health -->
+                <div class="space-y-2">
+                  <label class="flex items-center space-x-2">
+                    <input type="checkbox" formControlName="hasChronicInflammatory" class="rounded text-blue-600">
+                    <span class="text-sm">Chronic Inflammatory (RA/Psoriasis)</span>
+                  </label>
+                  <label class="flex items-center space-x-2">
+                    <input type="checkbox" formControlName="hasHIV" class="rounded text-blue-600">
+                    <span class="text-sm">HIV Infection</span>
+                  </label>
+                  <label class="flex items-center space-x-2">
+                    <input type="checkbox" formControlName="familyHistoryPremature" class="rounded text-blue-600">
+                    <span class="text-sm">Family Hx Premature ASCVD</span>
+                  </label>
+                </div>
+
+                <div class="space-y-2">
+                  <h4 class="text-xs font-bold uppercase text-slate-500">Female Specific</h4>
+                  <label class="flex items-center space-x-2">
+                    <input type="checkbox" formControlName="hasPCOS" class="rounded text-pink-600">
+                    <span class="text-sm">PCOS</span>
+                  </label>
+                  <label class="flex items-center space-x-2">
+                    <input type="checkbox" formControlName="hasHistoryPreeclampsia" class="rounded text-pink-600">
+                    <span class="text-sm">Hx Preeclampsia</span>
+                  </label>
+                  <label class="flex items-center space-x-2">
+                    <input type="checkbox" formControlName="hasPrematureMenopause" class="rounded text-pink-600">
+                    <span class="text-sm">Premature Menopause</span>
+                  </label>
+                  <label class="flex items-center space-x-2">
+                    <input type="checkbox" formControlName="hasGestationalDiabetes" class="rounded text-pink-600">
+                    <span class="text-sm">Gestational Diabetes</span>
+                  </label>
+                </div>
+                
+                <div class="space-y-2">
+                  <h4 class="text-xs font-bold uppercase text-slate-500">Genetics</h4>
+                  <label class="flex items-center space-x-2">
+                    <input type="checkbox" formControlName="highPolygenicRiskScore" class="rounded text-purple-600">
+                    <span class="text-sm">High Polygenic Risk Score</span>
+                  </label>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- 4. Labs & Imaging -->
+            <div class="bg-white rounded-lg shadow p-6 border-l-4 border-teal-500">
+              <h2 class="text-xl font-semibold text-slate-800 mb-4 border-b pb-2">4. Lipids, Labs & Imaging</h2>
+              
+              <!-- Lipids -->
+              <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-6">
+                <div>
+                  <label class="block text-xs font-medium text-slate-500 uppercase">LDL-C (mg/dL)</label>
+                  <input type="number" formControlName="ldl" class="mt-1 block w-full rounded-md border-slate-300 border p-2 font-bold text-lg text-teal-800">
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-500 uppercase">Total Chol</label>
+                  <input type="number" formControlName="tc" class="mt-1 block w-full rounded-md border-slate-300 border p-2">
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-500 uppercase">HDL-C</label>
+                  <input type="number" formControlName="hdl" class="mt-1 block w-full rounded-md border-slate-300 border p-2">
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-500 uppercase">Triglycerides</label>
+                  <input type="number" formControlName="tg" class="mt-1 block w-full rounded-md border-slate-300 border p-2">
+                </div>
+              </div>
+
+              <!-- Advanced Markers -->
+              <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-6">
+                <div>
+                  <label class="block text-xs font-medium text-slate-500 uppercase">Lp(a) mg/dL</label>
+                  <input type="number" formControlName="lpa" class="mt-1 block w-full rounded-md border-slate-300 border p-2">
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-500 uppercase">Apo-B mg/dL</label>
+                  <input type="number" formControlName="apob" class="mt-1 block w-full rounded-md border-slate-300 border p-2">
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-500 uppercase">hsCRP mg/L</label>
+                  <input type="number" formControlName="hsCRP" class="mt-1 block w-full rounded-md border-slate-300 border p-2">
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-500 uppercase">Fasting Glucose</label>
+                  <input type="number" formControlName="fastingGlucose" class="mt-1 block w-full rounded-md border-slate-300 border p-2">
+                </div>
+              </div>
+
+              <!-- Imaging -->
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                <div class="bg-slate-50 p-3 rounded">
+                  <label class="block text-sm font-medium text-slate-700">CAC Score</label>
+                  <input type="number" formControlName="cacScore" class="mt-1 block w-full rounded-md border-slate-300 border p-2">
+                  <label class="flex items-center space-x-2 mt-2">
+                    <input type="checkbox" formControlName="cacPercentileHigh" class="rounded text-teal-600">
+                    <span class="text-xs">>75th Percentile for Age/Sex</span>
+                  </label>
+                </div>
+                <div class="flex flex-col justify-center space-y-2">
+                  <label class="flex items-center space-x-2">
+                    <input type="checkbox" formControlName="hasCarotidPlaque" class="rounded text-teal-600">
+                    <span class="text-sm">Carotid/Femoral Plaque</span>
+                  </label>
+                  <label class="flex items-center space-x-2">
+                    <input type="checkbox" formControlName="abiAbnormal" class="rounded text-teal-600">
+                    <span class="text-sm">ABI < 0.9</span>
+                  </label>
+                </div>
+              </div>
+              
+              <!-- Risk Scores -->
+              <div class="bg-indigo-50 p-4 rounded-lg border border-indigo-100">
+                <h3 class="text-sm font-bold text-indigo-900 uppercase mb-3">Calculated Risk Scores (Enter if available)</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  <div>
+                    <label class="block text-xs font-medium text-indigo-700 uppercase">ASCVD Risk (AHA)</label>
+                    <div class="relative mt-1">
+                      <input type="number" formControlName="ascvdRiskScore" class="block w-full rounded-md border-indigo-300 border p-2 pr-8">
+                      <span class="absolute right-3 top-2 text-gray-500">%</span>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-indigo-700 uppercase">SCORE2 (ESC)</label>
+                    <div class="relative mt-1">
+                      <input type="number" formControlName="score2" class="block w-full rounded-md border-indigo-300 border p-2 pr-8">
+                      <span class="absolute right-3 top-2 text-gray-500">%</span>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-indigo-700 uppercase">QRISK3 (UK)</label>
+                    <div class="relative mt-1">
+                      <input type="number" formControlName="qrisk3" class="block w-full rounded-md border-indigo-300 border p-2 pr-8">
+                      <span class="absolute right-3 top-2 text-gray-500">%</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+            <div class="flex justify-end pt-4">
+              <button type="submit" class="bg-blue-600 text-white px-8 py-4 rounded-lg font-bold text-xl hover:bg-blue-700 transition shadow-xl transform hover:scale-105">
+                Analyze Risk
+              </button>
+            </div>
+          </form>
+        }
+      </div>
+
+      <!-- Results Display -->
+      @if (showResults() && results()) {
+        <div class="space-y-8 animate-fade-in">
+          
+          <!-- Action Bar -->
+          <div class="flex justify-between items-center bg-white p-4 rounded-lg shadow print:hidden">
+            <button (click)="reset()" class="text-slate-600 hover:text-slate-900 font-medium flex items-center gap-1">
+              <span>←</span> Modify Inputs
+            </button>
+            <button (click)="printReport()" class="bg-slate-800 text-white px-5 py-2 rounded-full font-medium flex items-center gap-2 hover:bg-slate-700 transition">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5zm-3 0h.008v.008H15V10.5z" />
+              </svg>
+              Print Full Report
+            </button>
+          </div>
+
+          <!-- Print Header -->
+          <div class="hidden print:block mb-6 border-b-2 border-slate-800 pb-4">
+            <div class="flex justify-between items-end">
+              <div>
+                <h1 class="text-4xl font-bold text-slate-900">Lipid Guideline Report</h1>
+                <p class="text-slate-600 mt-2">Comprehensive Risk Stratification (LAI, AHA, ESC)</p>
+              </div>
+              <div class="text-right">
+                <p class="font-bold text-lg">Dr. Vardhan Kumar Reddy</p>
+                <p class="text-sm text-slate-500">{{ todayDate | date:'fullDate' }}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Patient Summary (Detailed) -->
+          <div class="bg-slate-50 p-6 rounded-lg border border-slate-200 shadow-sm print:shadow-none print:bg-white print:border-slate-300">
+            <h3 class="font-bold text-slate-800 mb-4 uppercase tracking-wider text-sm border-b pb-1">Patient Clinical Profile</h3>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-y-4 gap-x-8 text-sm">
+              <div>
+                  <span class="block text-slate-500 text-xs uppercase">Name / Age / Sex</span>
+                  <span class="font-semibold text-base">{{form.get('name')?.value}} / {{form.get('age')?.value}}y / {{form.get('sex')?.value}}</span>
+              </div>
+              <div>
+                  <span class="block text-slate-500 text-xs uppercase">Lipid Profile</span>
+                  <span class="font-semibold">LDL: {{form.get('ldl')?.value}} | HDL: {{form.get('hdl')?.value || '-'}} | TG: {{form.get('tg')?.value || '-'}}</span>
+              </div>
+              <div>
+                  <span class="block text-slate-500 text-xs uppercase">Comorbidities</span>
+                  <span class="font-semibold">
+                    {{ form.get('hasDiabetes')?.value ? 'Diabetes, ' : '' }}
+                    {{ form.get('hasHypertension')?.value ? 'HTN, ' : '' }}
+                    {{ form.get('hasASCVD')?.value ? 'ASCVD' : 'No ASCVD' }}
+                  </span>
+              </div>
+              <div>
+                  <span class="block text-slate-500 text-xs uppercase">Key Markers</span>
+                  <span class="font-semibold">
+                    {{ form.get('cacScore')?.value ? 'CAC: '+form.get('cacScore')?.value : '' }} 
+                    {{ form.get('lpa')?.value ? 'Lp(a): '+form.get('lpa')?.value : '' }}
+                    {{ form.get('apob')?.value ? 'ApoB: '+form.get('apob')?.value : '' }}
+                  </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Guidelines Section -->
+          <div class="space-y-8 print:space-y-6">
+            
+            <!-- LAI Result -->
+            <div class="bg-white rounded-xl shadow-lg overflow-hidden border-t-4 border-red-600 print:shadow-none print:border border-slate-300 print:break-inside-avoid">
+              <div class="bg-gradient-to-r from-red-50 to-white px-6 py-4 flex justify-between items-center border-b border-red-100">
+                <div>
+                  <h3 class="font-bold text-xl text-red-900">Lipid Association of India (LAI) 2023</h3>
+                  <p class="text-xs text-red-600 font-medium uppercase tracking-wide">Aggressive Lipid Lowering</p>
+                </div>
+                <div class="text-right">
+                  <span class="block text-xs text-slate-500 uppercase">Target LDL-C</span>
+                  <span class="text-3xl font-bold text-red-700">{{ results()!.lai.targetLDL }}</span>
+                </div>
+              </div>
+              <div class="p-6">
+                  <div class="flex flex-col md:flex-row gap-6">
+                    <div class="flex-1">
+                        <p class="text-sm text-slate-500 font-bold uppercase mb-1">Risk Category</p>
+                        <p class="text-2xl font-bold text-slate-800 mb-4">{{ results()!.lai.riskCategory }}</p>
+                        
+                        <div class="mb-4">
+                          <p class="text-sm font-bold text-slate-700 mb-1">Rationale / Risk Factors:</p>
+                          <ul class="list-none space-y-1 text-sm text-slate-600">
+                            @for (item of results()!.lai.rationale; track item) {
+                              <li class="flex items-start">
+                                <span class="text-red-500 mr-2">•</span> {{ item }}
+                              </li>
+                            }
+                          </ul>
+                        </div>
+                    </div>
+                    <div class="flex-1 bg-red-50 rounded-lg p-5 border border-red-100">
+                        <p class="text-sm font-bold text-red-900 uppercase mb-3">Management Strategy</p>
+                        <ul class="space-y-2 text-sm text-red-800 font-medium">
+                          @for (step of results()!.lai.strategy; track step) {
+                            <li class="flex items-start">
+                                <span class="mr-2">✓</span> {{ step }}
+                            </li>
+                          }
+                        </ul>
+                        @if (results()!.lai.targetNonHDL) {
+                          <div class="mt-4 pt-4 border-t border-red-200">
+                            <p class="text-xs text-red-700 uppercase font-bold">Secondary Target</p>
+                            <p class="text-sm font-bold text-red-900">Non-HDL-C {{ results()!.lai.targetNonHDL }}</p>
+                          </div>
+                        }
+                    </div>
+                  </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 print:block print:space-y-6">
+              
+              <!-- ESC Result -->
+              <div class="bg-white rounded-xl shadow-md overflow-hidden border-t-4 border-blue-600 print:shadow-none print:border border-slate-300 print:break-inside-avoid">
+                  <div class="bg-blue-50 px-6 py-3 border-b border-blue-100 flex justify-between items-center">
+                    <h3 class="font-bold text-lg text-blue-900">ESC/EAS Guidelines</h3>
+                    <span class="text-xl font-bold text-blue-700">{{ results()!.esc.targetLDL }}</span>
+                  </div>
+                  <div class="p-5">
+                    <p class="text-lg font-bold text-slate-800 mb-2">{{ results()!.esc.riskCategory }}</p>
+                    <ul class="text-sm text-slate-600 space-y-1 mb-4">
+                        @for (item of results()!.esc.rationale; track item) {
+                          <li>• {{ item }}</li>
+                        }
+                    </ul>
+                    <div class="bg-blue-50/50 p-3 rounded border border-blue-100">
+                        <p class="text-xs font-bold text-blue-800 uppercase mb-1">Plan</p>
+                        @for (step of results()!.esc.strategy; track step) {
+                          <p class="text-sm text-blue-900 mb-1">→ {{ step }}</p>
+                        }
+                    </div>
+                  </div>
+              </div>
+
+              <!-- AHA Result -->
+              <div class="bg-white rounded-xl shadow-md overflow-hidden border-t-4 border-slate-600 print:shadow-none print:border border-slate-300 print:break-inside-avoid">
+                  <div class="bg-slate-50 px-6 py-3 border-b border-slate-200 flex justify-between items-center">
+                    <h3 class="font-bold text-lg text-slate-900">AHA/ACC 2018</h3>
+                    <span class="text-lg font-bold text-slate-700">{{ results()!.aha.targetLDL }}</span>
+                  </div>
+                  <div class="p-5">
+                    <p class="text-lg font-bold text-slate-800 mb-2">{{ results()!.aha.riskCategory }}</p>
+                    <ul class="text-sm text-slate-600 space-y-1 mb-4">
+                        @for (item of results()!.aha.rationale; track item) {
+                          <li>• {{ item }}</li>
+                        }
+                    </ul>
+                    <div class="bg-slate-100 p-3 rounded border border-slate-200">
+                        <p class="text-xs font-bold text-slate-800 uppercase mb-1">Plan</p>
+                        @for (step of results()!.aha.strategy; track step) {
+                          <p class="text-sm text-slate-900 mb-1">→ {{ step }}</p>
+                        }
+                    </div>
+                  </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Footer -->
+          <div class="hidden print:block mt-8 text-center text-xs text-slate-400">
+            <p>Report generated by Lipid Guideline Compass © 2025. Created by Dr. Vardhan Kumar Reddy.</p>
+            <p>Clinical judgment supersedes automated recommendations.</p>
+          </div>
+
+        </div>
+      }
+    }
+
+  </main>
+</div>
